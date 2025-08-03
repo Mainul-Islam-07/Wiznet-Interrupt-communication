@@ -106,20 +106,12 @@ int main(void)
 
 		W5500_Handle_Events();
 
-		// Send Data to PC
-//		for (int socket_no = 0; socket_no < MAX_SOCK_NUM; socket_no++){
-//		const char* message1 = "Hello World\r\n";
-////		send(socket_no, (uint8_t*)message1, strlen(message1));
-//		SendToSocket(socket_no, message1);
-//		HAL_Delay(100);
-//		}
 
 		for (int socket_no = 0; socket_no < MAX_SOCK_NUM; socket_no++){
 		// Receive Data from PC and confirm the received Data by sending another message to PC
 		if (strncmp((char*)recv_buf[socket_no], "Hello", 5) == 0) {
 			memset(&recv_buf[socket_no], 0, sizeof(recv_buf[socket_no]));
-//			const char* message2 = "Received\r\n";
-//			send(socket_no, (uint8_t*)message2, strlen(message2));
+
 
 			snprintf(sendBuffer, sizeof(sendBuffer), "Received from %d\r\n", socket_no);
 			 send(socket_no, (uint8_t*)sendBuffer, strlen(sendBuffer));
@@ -127,30 +119,6 @@ int main(void)
 		}
 		}
 
-//		for (int socket_no = 0; socket_no < MAX_SOCK_NUM; socket_no++){
-//		// Receive Data from PC and confirm the received Data by sending another message to PC
-//		if (strncmp((char*)recv_buf[socket_no], "Hello", 5) == 0) {
-//			memset(&recv_buf[socket_no], 0, sizeof(recv_buf[socket_no]));
-////			const char* message2 = "Received\r\n";
-////			send(socket_no, (uint8_t*)message2, strlen(message2));
-//
-//			snprintf(sendBuffer, sizeof(sendBuffer), "Received from %d\r\n", socket_no);
-//			 send(socket_no, (uint8_t*)sendBuffer, strlen(sendBuffer));
-//			HAL_GPIO_TogglePin(LED_L1_GPIO_Port, LED_L1_Pin);
-//		}
-//		}
-
-
-//		if (strncmp((char*)recv_buf[0], "Hello", 5) == 0) {
-//			memset(&recv_buf[0], 0, sizeof(recv_buf[0]));
-//			const char* message2 = "Received\r\n";
-////			rrr = send(0, (uint8_t*)message2, strlen(message2));
-//
-////			SendToSocket(0, message2);
-//			HAL_GPIO_TogglePin(LED_L1_GPIO_Port, LED_L1_Pin);
-//		}
-
-//	  HAL_Delay(1000);
 }
 
     /* USER CODE END WHILE */
@@ -255,17 +223,24 @@ static void MX_GPIO_Init(void)
   __HAL_RCC_GPIOB_CLK_ENABLE();
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOA, W5500_RESET_Pin|W5500_CS_Pin, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(W5500_CS_GPIO_Port, W5500_CS_Pin, GPIO_PIN_RESET);
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(LED_L1_GPIO_Port, LED_L1_Pin, GPIO_PIN_SET);
+  HAL_GPIO_WritePin(GPIOB, W5500_RESET_Pin|LED_L1_Pin, GPIO_PIN_RESET);
 
-  /*Configure GPIO pins : W5500_RESET_Pin W5500_CS_Pin */
-  GPIO_InitStruct.Pin = W5500_RESET_Pin|W5500_CS_Pin;
+  /*Configure GPIO pin : W5500_CS_Pin */
+  GPIO_InitStruct.Pin = W5500_CS_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-  HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+  HAL_GPIO_Init(W5500_CS_GPIO_Port, &GPIO_InitStruct);
+
+  /*Configure GPIO pins : W5500_RESET_Pin LED_L1_Pin */
+  GPIO_InitStruct.Pin = W5500_RESET_Pin|LED_L1_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+  HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
 
   /*Configure GPIO pin : W5500_INT_Pin */
   GPIO_InitStruct.Pin = W5500_INT_Pin;
@@ -273,16 +248,9 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Pull = GPIO_PULLUP;
   HAL_GPIO_Init(W5500_INT_GPIO_Port, &GPIO_InitStruct);
 
-  /*Configure GPIO pin : LED_L1_Pin */
-  GPIO_InitStruct.Pin = LED_L1_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
-  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-  HAL_GPIO_Init(LED_L1_GPIO_Port, &GPIO_InitStruct);
-
   /* EXTI interrupt init*/
-  HAL_NVIC_SetPriority(EXTI3_IRQn, 0, 0);
-  HAL_NVIC_EnableIRQ(EXTI3_IRQn);
+  HAL_NVIC_SetPriority(EXTI1_IRQn, 0, 0);
+  HAL_NVIC_EnableIRQ(EXTI1_IRQn);
 
   /* USER CODE BEGIN MX_GPIO_Init_2 */
 
